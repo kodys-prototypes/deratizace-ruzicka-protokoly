@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systém pro DDD protokoly – prototyp</title>
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+<div class="landing">
+  <header>
+    <div id="logo"></div>
+    <div>
+      <h1>Systém pro DDD protokoly</h1>
+      <div class="page-sub">Klikací prototyp · Deratizace Růžička s.r.o. · ukázková data</div>
+    </div>
+  </header>
+  <div class="personas">
+    <a class="persona" href="technik.html">
+      <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div>
+      <h2>Technik</h2>
+      <p>Mobil v terénu: dnešní plán, protokol po krocích, fotky, podpis klienta a PDF. Funguje i bez signálu.</p>
+      <span class="go">Otevřít pohled technika →</span>
+    </a>
+    <a class="persona" href="manazer.html">
+      <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <h2>Manažer</h2>
+      <p>Kalendář techniků a plánování zásahů, klienti a provozovny, číselníky, přehled protokolů a podklady k fakturaci.</p>
+      <span class="go">Otevřít pohled manažera →</span>
+    </a>
+    <a class="persona" href="portal.html">
+      <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg></div>
+      <h2>Portál klienta</h2>
+      <p>Klient vidí své provozovny, výsledky protokolů a PDF a dokumenty. Jen pro čtení.</p>
+      <span class="go">Otevřít portál klienta →</span>
+    </a>
+  </div>
+  <p class="note">Prototyp běží celý v prohlížeči, data se ukládají jen v tomto prohlížeči a všechny tři pohledy je sdílejí – otevřete oba pohledy vedle sebe a změny se propíšou. Barvy a logo převzaty z webu klienta, vzhled je návrh.</p>
+</div>
+<script src="data.js?v=7"></script>
+<script>document.getElementById("logo").innerHTML = logoTile();</script>
+</body>
+</html>

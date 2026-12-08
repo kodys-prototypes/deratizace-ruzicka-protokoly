@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manažer – DDD protokoly (prototyp)</title>
+<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="manazer.css?v=7">
+</head>
+<body>
+<div class="mgr">
+  <aside class="mgr-side">
+    <div class="mgr-brand"><span id="brand-logo"></span><div><b>Protokoly DDD</b><small>Správa firmy</small></div></div>
+    <nav class="mgr-nav" id="nav"></nav>
+    <div class="spacer"></div>
+    <div class="mgr-persona">
+      Prototyp – přepnout pohled:
+      <a href="index.html">Rozcestník person</a>
+      <a href="technik.html">Technik (mobil)</a>
+      <a href="portal.html">Portál klienta</a>
+      <button id="reset">Obnovit ukázková data</button>
+    </div>
+    <div class="mgr-user"><span class="avatar">LM</span><div><b>Lenka Marková</b><small>Manažerka</small></div></div>
+  </aside>
+  <section class="mgr-main">
+    <header class="mgr-top"><h1 id="title"></h1><div class="mgr-top-actions" id="top-actions"></div></header>
+    <main class="mgr-content" id="view"></main>
+  </section>
+</div>
+<div id="layer"></div>
+<script src="data.js?v=7"></script>
+<script src="shared.js?v=7"></script>
+<script src="manazer.js?v=7"></script>
+</body>
+</html>

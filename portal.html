@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klientský portál – Deratizace Růžička (prototyp)</title>
+<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="manazer.css?v=8">
+<link rel="stylesheet" href="portal.css?v=8">
+</head>
+<body>
+<div class="portal">
+  <div class="demo-bar"><div><b>Prototyp</b> Portál klienta – přihlášena správkyně objektů se dvěma klienty.
+    <a href="index.html">Rozcestník person</a><a href="technik.html">Technik</a><a href="manazer.html">Manažer</a><button id="reset">Obnovit ukázková data</button></div></div>
+  <header class="p-top"><div class="p-top-in">
+    <a class="p-brand" href="#/prehled"><span id="brand-logo"></span><div><b>Klientský portál</b><small>Deratizace Růžička s.r.o.</small></div></a>
+    <nav class="p-nav" id="nav"></nav>
+    <span class="spacer"></span>
+    <select class="p-scope" id="scope" aria-label="Klient"></select>
+    <button class="p-user" id="user" aria-haspopup="true"><span class="avatar sm">PN</span></button>
+  </div></header>
+  <main class="p-main" id="view"></main>
+  <footer class="p-foot"><span>© Deratizace Růžička s.r.o.</span><span>Portál slouží jen k nahlížení – změny řešte s námi telefonem nebo e-mailem.</span></footer>
+</div>
+<div id="layer"></div>
+<script src="data.js?v=8"></script>
+<script src="shared.js?v=8"></script>
+<script src="portal.js?v=8"></script>
+</body>
+</html>

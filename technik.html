@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#18181B">
+<title>Technik – DDD protokoly (prototyp)</title>
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+<div class="stage">
+  <aside class="stage-info">
+    <div id="stage-logo"></div>
+    <h1>Aplikace pro techniky</h1>
+    <p>Prototyp pohledu technika v terénu. Běží v mobilu jako aplikace a protokol jde vyplnit i bez signálu.</p>
+    <ul>
+      <li>Zahajte první dnešní zásah a projděte protokol po krocích.</li>
+      <li>Nahoře přepněte <b>Online / Offline</b> – dokončený protokol počká na signál.</li>
+      <li>Podepište se prstem nebo myší a otevřete náhled PDF.</li>
+      <li>Nový protokol i bez plánu: tlačítko <b>Nový protokol</b>.</li>
+    </ul>
+    <div class="stage-links">
+      <a href="index.html">Rozcestník person <span>›</span></a>
+      <a class="active" href="technik.html">Technik <span>›</span></a>
+      <a href="manazer.html">Manažer (desktop) <span>›</span></a>
+      <a href="portal.html">Portál klienta <span>›</span></a>
+    </div>
+    <button class="stage-reset" id="reset">Obnovit ukázková data</button>
+  </aside>
+  <div class="phone" id="phone"></div>
+</div>
+<script src="data.js?v=7"></script>
+<script src="shared.js?v=7"></script>
+<script src="technik.js?v=7"></script>
+</body>
+</html>
