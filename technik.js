@@ -16,7 +16,7 @@ function save() {
 /* ---------- rámec ---------- */
 function appBar() {
   return `<header class="app-bar">${logoTile()}
-    <div class="title"><b>Protokoly DDD</b><small>${esc(technik(ME).jmeno)} · technik</small></div>
+    <div class="title"><b>Digitalizace protokolů</b><small>${esc(technik(ME).jmeno)} · technik</small></div>
     ${netPill(false)}
   </header>`;
 }

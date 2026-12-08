@@ -1,4 +1,4 @@
-# Protokoly DDD – klikací prototyp
+# Digitalizace protokolů – klikací prototyp
 
 Prototyp systému pro digitální protokoly deratizace, dezinsekce a dezinfekce pro Deratizace Růžička s.r.o.
 Ukazuje hlavní funkce za tři persony:

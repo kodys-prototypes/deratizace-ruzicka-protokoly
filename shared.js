@@ -87,6 +87,6 @@ function pdfHtml(p) {
         <div>${p.podpisKlient ? `<img src="${p.podpisKlient}" alt="">` : `<div style="height:56px"></div>`}Za klienta: ${esc(p.podpisKlientJmeno || "")}</div>
         <div>${p.podpisTechnik ? `<img src="${p.podpisTechnik}" alt="">` : `<div style="height:56px"></div>`}Technik: ${esc(technik(p.technikId).jmeno)}</div>
       </div>
-      <footer>${esc(FIRMA.nazev)} · ${esc(FIRMA.email)} · Protokol vytvořen v systému pro DDD protokoly (prototyp).</footer>
+      <footer>${esc(FIRMA.nazev)} · ${esc(FIRMA.email)} · Protokol vytvořen v systému Digitalizace protokolů (prototyp).</footer>
     </article>`;
 }

@@ -51,7 +51,7 @@ function renderNav(active) {
 function setTop(title, actions = "", crumb = "") {
   document.getElementById("title").innerHTML = `${crumb ? `<span class="crumb">${crumb}</span>` : ""}${esc(title)}`;
   document.getElementById("top-actions").innerHTML = actions;
-  document.title = `${title} – Manažer (prototyp)`;
+  document.title = `${title} – Manažer · Digitalizace protokolů`;
 }
 
 /* ---------- Přehled ---------- */
