@@ -164,9 +164,13 @@ function pageProvozovna(id) {
 }
 
 /* ---------- Dokumenty ---------- */
-const docRow = (d) => `<div class="row" style="padding:9px 0;border-top:1px solid var(--line-2)"><span class="muted">${icon("file", 18)}</span><div class="grow"><b style="font-weight:600">${esc(d.nazev)}</b><div class="small muted">${esc(d.typ)} · ${dateLong(d.datum)}${d.provozovnaId ? " · " + esc(provozovna(d.provozovnaId).nazev) : ""}</div></div><button class="btn sm" data-a="doc" data-id="${d.id}">${icon("download", 15)} Stáhnout</button></div>`;
+const docRow = (d) => `<div class="row" style="padding:9px 0;border-top:1px solid var(--line-2)"><span class="muted">${icon("file", 18)}</span><div class="grow"><b style="font-weight:600">${esc(d.nazev)}</b><div class="small muted">${d.pouzito ? `Použito u vás naposledy ${dateLong(d.pouzito)}` : `${esc(d.typ)} · ${dateLong(d.datum)}`}${d.provozovnaId ? " · " + esc(provozovna(d.provozovnaId).nazev) : ""}</div></div><button class="btn sm" data-a="doc" data-id="${d.id}">${icon("download", 15)} Stáhnout</button></div>`;
 function pageDokumenty() {
-  const docs = (db.dokumenty || []).filter((d) => !d.klientId || scopeIds().includes(d.klientId));
+  /* bezpečnostní listy jen přípravků, které se u klienta podle hotových protokolů použily */
+  const lastUse = {};
+  visible().forEach((p) => p.materialy.forEach((m) => { if (!lastUse[m.nazev] || p.termin > lastUse[m.nazev]) lastUse[m.nazev] = p.termin; }));
+  const docs = (db.dokumenty || []).filter((d) => d.typ === "Bezpečnostní list" ? lastUse[d.material] : (!d.klientId || scopeIds().includes(d.klientId)))
+    .map((d) => d.typ === "Bezpečnostní list" ? { ...d, pouzito: lastUse[d.material] } : d);
   const groups = ["Smlouva", "Plánek", "Jiný dokument", "Bezpečnostní list", "Certifikát"].map((t) => [t, docs.filter((d) => d.typ === t)]).filter(([, l]) => l.length);
   const names = { "Smlouva": "Smlouvy", "Plánek": "Plánky staničení", "Bezpečnostní list": "Bezpečnostní listy použitých přípravků", "Certifikát": "Certifikáty a oprávnění", "Jiný dokument": "Ostatní dokumenty" };
   view.innerHTML = `<div class="p-hello"><div><h1>Dokumenty</h1><div class="sub">Smlouvy, plánky, bezpečnostní listy a certifikáty – vše na jednom místě pro kontroly a audity.</div></div></div>

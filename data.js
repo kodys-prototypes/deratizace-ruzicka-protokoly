@@ -147,13 +147,15 @@ function seedData() {
     { id: "d2", klientId: "k4", provozovnaId: "p5", nazev: "Plánek staničení – Bytový dům Lidická 12", typ: "Plánek", datum: day(-180, 9, 0) },
     { id: "d3", klientId: "k3", nazev: "Smlouva o provádění DDD 2026", typ: "Smlouva", datum: day(-330, 9, 0) },
     { id: "d4", klientId: "k3", provozovnaId: "p3", nazev: "Plánek lepových pastí – Školní jídelna", typ: "Plánek", datum: day(-125, 9, 0) },
-    { id: "d5", klientId: null, nazev: "Bezpečnostní list – Rodenticid granule", typ: "Bezpečnostní list", datum: day(-300, 9, 0) },
-    { id: "d6", klientId: null, nazev: "Bezpečnostní list – Gelová nástraha", typ: "Bezpečnostní list", datum: day(-300, 9, 0) },
-    { id: "d7", klientId: null, nazev: "Bezpečnostní list – Insekticid postřik", typ: "Bezpečnostní list", datum: day(-300, 9, 0) },
+    { id: "d5", klientId: null, material: "Rodenticid – granule", nazev: "Bezpečnostní list – Rodenticid granule", typ: "Bezpečnostní list", datum: day(-300, 9, 0) },
+    { id: "d6", klientId: null, material: "Gelová nástraha", nazev: "Bezpečnostní list – Gelová nástraha", typ: "Bezpečnostní list", datum: day(-300, 9, 0) },
+    { id: "d7", klientId: null, material: "Insekticid – postřik", nazev: "Bezpečnostní list – Insekticid postřik", typ: "Bezpečnostní list", datum: day(-300, 9, 0) },
+    { id: "d10", klientId: null, material: "Rodenticid – pasta", nazev: "Bezpečnostní list – Rodenticid pasta", typ: "Bezpečnostní list", datum: day(-280, 9, 0) },
+    { id: "d11", klientId: null, material: "Dezinfekční přípravek", nazev: "Bezpečnostní list – Dezinfekční přípravek", typ: "Bezpečnostní list", datum: day(-120, 9, 0) },
     { id: "d8", klientId: null, nazev: "Osvědčení o odborné způsobilosti DDD", typ: "Certifikát", datum: day(-400, 9, 0) },
     { id: "d9", klientId: null, nazev: "Certifikát CEPA – EN 16636", typ: "Certifikát", datum: day(-250, 9, 0) },
   ];
-  return { verze: 3, online: true, seq: 141, klienti, protokoly, dokumenty,
+  return { verze: 4, online: true, seq: 141, klienti, protokoly, dokumenty,
     ciselniky: JSON.parse(JSON.stringify(CISELNIKY_DEFAULT)), technici: JSON.parse(JSON.stringify(TECHNICI_DEFAULT)), firma: { ...FIRMA_DEFAULT } };
 }
 
@@ -162,7 +164,7 @@ const Store = {
   load() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(this.key)); } catch (e) {}
-    if (!d || d.verze !== 3) { d = seedData(); this.save(d); }
+    if (!d || d.verze !== 4) { d = seedData(); this.save(d); }
     // živé číselníky, technici a firma pro všechny pohledy
     Object.keys(CISELNIKY).forEach((k) => delete CISELNIKY[k]); Object.assign(CISELNIKY, d.ciselniky);
     TECHNICI.splice(0, TECHNICI.length, ...d.technici);

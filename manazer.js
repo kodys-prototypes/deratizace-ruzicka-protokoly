@@ -279,7 +279,7 @@ function pageKlient(id) {
         </div></div>
         <div class="panel"><div class="panel-h"><h3>Dokumenty v portálu</h3><button class="btn sm" data-a="doc-new" data-k="${k.id}">${icon("plus", 16)} Nahrát</button></div><div class="panel-b">
           ${docList((db.dokumenty || []).filter((d) => d.klientId === k.id), "Zatím žádné dokumenty. Nahrajte smlouvu nebo plánek staničení.")}
-          <div class="small muted" style="margin-top:10px">Navíc klient vidí <a href="#/nastaveni">společné dokumenty</a> (${(db.dokumenty || []).filter((d) => !d.klientId).length}).</div>
+          <div class="small muted" style="margin-top:10px">Navíc klient vidí <a href="#/nastaveni">společné dokumenty</a> (${(db.dokumenty || []).filter((d) => !d.klientId && d.typ !== BL).length}) a <a href="#/ciselniky" data-a="cis-mat">bezpečnostní listy</a> přípravků, které se u něj použily (${blForKlient(k.id).length}).</div>
         </div></div>
       </div>
     </div>
@@ -300,7 +300,22 @@ function modalProvozovna(klientId, provId) {
 
 /* ---------- Dokumenty v portálu ---------- */
 const DOC_TYPES_KLIENT = ["Smlouva", "Plánek", "Jiný dokument"];
-const DOC_TYPES_SPOLECNE = ["Bezpečnostní list", "Certifikát"];
+const DOC_TYPES_SPOLECNE = ["Certifikát", "Jiný dokument"];
+const BL = "Bezpečnostní list";
+const blFor = (mat) => (db.dokumenty || []).find((d) => d.typ === BL && d.material === mat);
+/* bezpečnostní listy, které klient vidí = přípravky použité v jeho hotových protokolech */
+const usedMaterials = (klientId) => new Set(db.protokoly.filter((p) => p.klientId === klientId && p.stav === "Hotový").flatMap((p) => p.materialy.map((m) => m.nazev)));
+const blForKlient = (klientId) => { const u = usedMaterials(klientId); return (db.dokumenty || []).filter((d) => d.typ === BL && u.has(d.material)); };
+function modalBL(i) {
+  const m = CISELNIKY.materialy[i], d = blFor(m.nazev);
+  openModal(`<div class="drawer-h"><div><span class="eyebrow">${esc(m.nazev)}</span><h3>Bezpečnostní list</h3></div><button class="icon-btn" data-a="close">${icon("x")}</button></div>
+    <div class="drawer-b">
+      ${d ? `<div class="prov-card" style="margin-bottom:14px"><span class="muted">${icon("file", 18)}</span><div class="grow"><b>${esc(d.nazev)}</b><div class="small muted">Nahráno ${dateLong(d.datum)}</div></div></div>` : ""}
+      <label class="field"><span>${d ? "Nahradit novou verzí" : "Soubor"}</span><input class="input" type="file" id="dc-file"></label>
+      <div class="note-box">Klient v portálu uvidí bezpečnostní list jen tehdy, když se u něj přípravek podle protokolů použil. Při auditu se kontroluje právě to.</div>
+    </div>
+    <div class="drawer-f">${d ? `<button class="btn danger left" data-a="doc-del" data-id="${d.id}">${icon("trash", 16)} Smazat</button>` : ""}<button class="btn" data-a="close">Zrušit</button><button class="btn primary" data-a="bl-save" data-i="${i}">${d ? "Nahradit" : "Nahrát"}</button></div>`);
+}
 function docList(docs, empty) {
   return docs.length ? docs.sort((a, b) => b.datum.localeCompare(a.datum)).map((d) => `<div class="prov-card"><span class="muted">${icon("file", 18)}</span><div class="grow"><b>${esc(d.nazev)}</b>
     <div class="small muted">${esc(d.typ)} · ${dateLong(d.datum)}${d.provozovnaId ? " · " + esc(provozovna(d.provozovnaId).nazev) : ""}</div></div>
@@ -313,27 +328,31 @@ function modalDokument(klientId) {
   openModal(`<div class="drawer-h"><div><span class="eyebrow">${k ? esc(k.nazev) : "Společné pro všechny klienty"}</span><h3>Nahrát dokument</h3></div><button class="icon-btn" data-a="close">${icon("x")}</button></div>
     <div class="drawer-b">
       <label class="field"><span>Soubor</span><input class="input" type="file" id="dc-file"></label>
-      <label class="field"><span>Název v portálu</span><input class="input" id="dc-nazev" placeholder="${k ? "např. Smlouva o provádění DDD 2027" : "např. Bezpečnostní list – Rodenticid pasta"}"></label>
+      <label class="field"><span>Název v portálu</span><input class="input" id="dc-nazev" placeholder="${k ? "např. Smlouva o provádění DDD 2027" : "např. Osvědčení o odborné způsobilosti"}"></label>
       <div class="grid2"><label class="field"><span>Typ</span><select class="input" id="dc-typ">${types.map((t) => `<option>${t}</option>`).join("")}</select></label>
       ${k ? `<label class="field"><span>Provozovna</span><select class="input" id="dc-prov"><option value="">Celý klient</option>${k.provozovny.map((pr) => `<option value="${pr.id}">${esc(pr.nazev)}</option>`).join("")}</select></label>` : ""}</div>
-      <div class="note-box">${k ? "Dokument se hned ukáže v portálu tohoto klienta." : "Dokument uvidí v portálu všichni klienti – hodí se pro bezpečnostní listy přípravků a certifikáty firmy."}</div>
+      <div class="note-box">${k ? "Dokument se hned ukáže v portálu tohoto klienta." : "Dokument uvidí v portálu všichni klienti – např. certifikáty a oprávnění firmy."}</div>
     </div>
     <div class="drawer-f"><button class="btn" data-a="close">Zrušit</button><button class="btn primary" data-a="doc-save" data-k="${klientId || ""}">Nahrát</button></div>`);
 }
 
 /* ---------- Číselníky ---------- */
 const CIS_TABS = [["typy", "Typy prací"], ["podtypy", "Druhy zásahu"], ["skudci", "Škůdci"], ["materialy", "Materiály"], ["instalace", "Instalace"], ["doporuceni", "Doporučení"]];
+function blButton(m, i) {
+  const d = blFor(m.nazev);
+  return `<button class="btn sm ${d ? "" : "bl-missing"}" style="white-space:nowrap" data-a="bl" data-i="${i}" title="${d ? "Bezpečnostní list: " + esc(d.nazev) : "Bezpečnostní list chybí"}">${icon(d ? "file" : "alert", 15)} ${d ? "List z " + dateLong(d.datum) : "Nahrát list"}</button>`;
+}
 function pageCiselniky() {
   setTop("Číselníky", "");
   const list = CISELNIKY[ui.cisTab];
   const isMat = ui.cisTab === "materialy";
   view.innerHTML = `<div class="tabs">${CIS_TABS.map(([k, l]) => `<button class="${ui.cisTab === k ? "on" : ""}" data-a="cis-tab" data-v="${k}">${l}<span class="n">${CISELNIKY[k].length}</span></button>`).join("")}</div>
     <div class="cols side" style="margin-top:0"><div class="panel"><div class="panel-b" style="padding-top:12px">
-      ${list.map((x, i) => `<div class="edit-row">${isMat ? `<input class="input" data-cis="${i}" data-f="nazev" value="${esc(x.nazev)}"><input class="input unit" data-cis="${i}" data-f="jednotka" value="${esc(x.jednotka)}" title="Jednotka">`
+      ${list.map((x, i) => `<div class="edit-row">${isMat ? `<input class="input" data-cis="${i}" data-f="nazev" value="${esc(x.nazev)}"><input class="input unit" data-cis="${i}" data-f="jednotka" value="${esc(x.jednotka)}" title="Jednotka">${blButton(x, i)}`
         : `<input class="input" data-cis="${i}" value="${esc(x)}">`}<button class="icon-btn" data-a="cis-del" data-i="${i}" title="Odebrat ${esc(isMat ? x.nazev : x)}">${icon("trash", 17)}</button></div>`).join("")}
       <div class="edit-row" style="margin-top:8px"><input class="input" id="cis-new" placeholder="Nová položka…">${isMat ? `<input class="input unit" id="cis-unit" placeholder="jedn.">` : ""}<button class="btn sm" data-a="cis-add">${icon("plus", 16)} Přidat</button></div>
     </div></div>
-    <div class="panel"><div class="panel-b note-box" style="padding-top:16px">Změny se hned projeví technikům v aplikaci – nabídnou se při vyplňování protokolu.<br><br>Odebraná položka zůstane v už odeslaných protokolech beze změny.${ui.cisTab === "doporuceni" ? "<br><br>Doporučení jsou šablony textu – technik je může v protokolu upravit." : ""}</div></div></div>`;
+    <div class="panel"><div class="panel-b note-box" style="padding-top:16px">Změny se hned projeví technikům v aplikaci – nabídnou se při vyplňování protokolu.<br><br>${isMat ? "Ke každému přípravku nahrajte bezpečnostní list. Klient ho uvidí v portálu, jakmile se u něj přípravek použije.<br><br>" : ""}Odebraná položka zůstane v už odeslaných protokolech beze změny.${ui.cisTab === "doporuceni" ? "<br><br>Doporučení jsou šablony textu – technik je může v protokolu upravit." : ""}</div></div></div>`;
 }
 
 /* ---------- Podklady k fakturaci ---------- */
@@ -382,8 +401,8 @@ function pageNastaveni() {
       <div class="note-box" style="padding:10px 18px 8px">Neaktivní technik se nezobrazuje v kalendáři a nejde mu přiřadit zásah. Přihlášení přes e-mail (nebo firemní Microsoft účet – ověříme).</div>
     </div></div></div>
     <div class="panel" style="margin-top:18px"><div class="panel-h"><h3>Společné dokumenty v portálu</h3><span class="small muted">vidí je všichni klienti</span><button class="btn sm" style="margin-left:auto" data-a="doc-new" data-k="">${icon("plus", 16)} Nahrát</button></div><div class="panel-b">
-      ${docList((db.dokumenty || []).filter((d) => !d.klientId), "Zatím žádné společné dokumenty.")}
-      <div class="small muted" style="margin-top:10px">Smlouvy a plánky se nahrávají u konkrétního klienta.</div>
+      ${docList((db.dokumenty || []).filter((d) => !d.klientId && d.typ !== BL), "Zatím žádné společné dokumenty.")}
+      <div class="small muted" style="margin-top:10px">Smlouvy a plánky se nahrávají u konkrétního klienta, bezpečnostní listy u materiálu v <a href="#/ciselniky" data-a="cis-mat">Číselnících</a>.</div>
     </div></div>`;
 }
 
@@ -454,6 +473,15 @@ document.addEventListener("click", (e) => {
       save(); closeLayer(); route(); break;
     }
     case "doc-new": modalDokument(el.dataset.k || null); break;
+    case "bl": modalBL(Number(el.dataset.i)); break;
+    case "cis-mat": ui.cisTab = "materialy"; break;
+    case "bl-save": {
+      const m = CISELNIKY.materialy[Number(el.dataset.i)], old = blFor(m.nazev);
+      if (!document.getElementById("dc-file").files[0]) { toast("Vyberte soubor s bezpečnostním listem."); break; }
+      db.dokumenty = (db.dokumenty || []).filter((d) => d !== old);
+      db.dokumenty.push({ id: "d" + Date.now(), klientId: null, material: m.nazev, nazev: "Bezpečnostní list – " + m.nazev.replace(" – ", " "), typ: BL, datum: nowIso() });
+      save(); closeLayer(); route(); toast(`${icon("check", 18)} Bezpečnostní list uložen.`); break;
+    }
     case "doc-save": {
       const v = (id) => document.getElementById(id)?.value.trim() || "";
       const file = document.getElementById("dc-file").files[0];
@@ -504,7 +532,7 @@ document.addEventListener("input", (e) => {
     if (t.dataset.kf === "nazev") document.getElementById("title").lastChild.textContent = t.value;
     return;
   }
-  if (t.dataset.cis !== undefined) { const list = CISELNIKY[ui.cisTab], i = Number(t.dataset.cis); if (t.dataset.f) list[i][t.dataset.f] = t.value; else list[i] = t.value; save(); return; }
+  if (t.dataset.cis !== undefined) { const list = CISELNIKY[ui.cisTab], i = Number(t.dataset.cis); if (t.dataset.f === "nazev") (db.dokumenty || []).forEach((d) => { if (d.typ === "Bezpečnostní list" && d.material === list[i].nazev) d.material = t.value; }); if (t.dataset.f) list[i][t.dataset.f] = t.value; else list[i] = t.value; save(); return; }
   if (t.dataset.firma) { FIRMA[t.dataset.firma] = t.value; db.firma[t.dataset.firma] = t.value; save(); }
 });
 document.addEventListener("change", (e) => {

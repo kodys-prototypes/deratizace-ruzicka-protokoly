@@ -162,3 +162,4 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
   .cols, .cols.even, .cols.side { grid-template-columns: 1fr; }
   .mgr-top, .mgr-content { padding-left: 16px; padding-right: 16px; }
 }
+.btn.bl-missing { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
