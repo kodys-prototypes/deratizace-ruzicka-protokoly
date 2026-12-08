@@ -167,8 +167,8 @@ function pageProvozovna(id) {
 const docRow = (d) => `<div class="row" style="padding:9px 0;border-top:1px solid var(--line-2)"><span class="muted">${icon("file", 18)}</span><div class="grow"><b style="font-weight:600">${esc(d.nazev)}</b><div class="small muted">${esc(d.typ)} · ${dateLong(d.datum)}${d.provozovnaId ? " · " + esc(provozovna(d.provozovnaId).nazev) : ""}</div></div><button class="btn sm" data-a="doc" data-id="${d.id}">${icon("download", 15)} Stáhnout</button></div>`;
 function pageDokumenty() {
   const docs = (db.dokumenty || []).filter((d) => !d.klientId || scopeIds().includes(d.klientId));
-  const groups = ["Smlouva", "Plánek", "Bezpečnostní list", "Certifikát"].map((t) => [t, docs.filter((d) => d.typ === t)]).filter(([, l]) => l.length);
-  const names = { "Smlouva": "Smlouvy", "Plánek": "Plánky staničení", "Bezpečnostní list": "Bezpečnostní listy použitých přípravků", "Certifikát": "Certifikáty a oprávnění" };
+  const groups = ["Smlouva", "Plánek", "Jiný dokument", "Bezpečnostní list", "Certifikát"].map((t) => [t, docs.filter((d) => d.typ === t)]).filter(([, l]) => l.length);
+  const names = { "Smlouva": "Smlouvy", "Plánek": "Plánky staničení", "Bezpečnostní list": "Bezpečnostní listy použitých přípravků", "Certifikát": "Certifikáty a oprávnění", "Jiný dokument": "Ostatní dokumenty" };
   view.innerHTML = `<div class="p-hello"><div><h1>Dokumenty</h1><div class="sub">Smlouvy, plánky, bezpečnostní listy a certifikáty – vše na jednom místě pro kontroly a audity.</div></div></div>
     <div class="cols even" style="margin-top:0">${groups.map(([t, l]) => `<div class="panel"><div class="panel-h"><h3>${names[t]}</h3><span class="small muted">${l.length}</span></div><div class="panel-b">${l.map(docRow).join("")}</div></div>`).join("")}</div>`;
 }

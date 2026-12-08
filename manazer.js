@@ -277,6 +277,10 @@ function pageKlient(id) {
           ${k.portal ? `Pozvánka odeslána ${dateLong(k.portal.pozvano)} na <b>${esc(k.portal.email)}</b>. Klient vidí hotové protokoly, PDF a dokumenty – ne ceny ani pokyny pro techniky.`
             : `Klient zatím do portálu přístup nemá. Pozvánkou mu přijde odkaz pro nastavení hesla.`}
         </div></div>
+        <div class="panel"><div class="panel-h"><h3>Dokumenty v portálu</h3><button class="btn sm" data-a="doc-new" data-k="${k.id}">${icon("plus", 16)} Nahrát</button></div><div class="panel-b">
+          ${docList((db.dokumenty || []).filter((d) => d.klientId === k.id), "Zatím žádné dokumenty. Nahrajte smlouvu nebo plánek staničení.")}
+          <div class="small muted" style="margin-top:10px">Navíc klient vidí <a href="#/nastaveni">společné dokumenty</a> (${(db.dokumenty || []).filter((d) => !d.klientId).length}).</div>
+        </div></div>
       </div>
     </div>
     <div class="panel" style="margin-top:18px"><div class="panel-h"><h3>Zásahy a protokoly</h3><span class="small muted">${ps.length}</span></div>
@@ -292,6 +296,29 @@ function modalProvozovna(klientId, provId) {
       <label class="field"><span>Telefon</span><input class="input" id="pv-telefon" value="${esc(pr.telefon)}"></label></div>
     </div>
     <div class="drawer-f"><button class="btn" data-a="close">Zrušit</button><button class="btn primary" data-a="prov-save" data-k="${klientId}" data-id="${provId || ""}">Uložit</button></div>`);
+}
+
+/* ---------- Dokumenty v portálu ---------- */
+const DOC_TYPES_KLIENT = ["Smlouva", "Plánek", "Jiný dokument"];
+const DOC_TYPES_SPOLECNE = ["Bezpečnostní list", "Certifikát"];
+function docList(docs, empty) {
+  return docs.length ? docs.sort((a, b) => b.datum.localeCompare(a.datum)).map((d) => `<div class="prov-card"><span class="muted">${icon("file", 18)}</span><div class="grow"><b>${esc(d.nazev)}</b>
+    <div class="small muted">${esc(d.typ)} · ${dateLong(d.datum)}${d.provozovnaId ? " · " + esc(provozovna(d.provozovnaId).nazev) : ""}</div></div>
+    <button class="icon-btn" data-a="doc-del" data-id="${d.id}" title="Smazat dokument ${esc(d.nazev)}">${icon("trash", 17)}</button></div>`).join("")
+    : `<div class="small muted">${empty}</div>`;
+}
+function modalDokument(klientId) {
+  const k = klientId ? klient(klientId) : null;
+  const types = k ? DOC_TYPES_KLIENT : DOC_TYPES_SPOLECNE;
+  openModal(`<div class="drawer-h"><div><span class="eyebrow">${k ? esc(k.nazev) : "Společné pro všechny klienty"}</span><h3>Nahrát dokument</h3></div><button class="icon-btn" data-a="close">${icon("x")}</button></div>
+    <div class="drawer-b">
+      <label class="field"><span>Soubor</span><input class="input" type="file" id="dc-file"></label>
+      <label class="field"><span>Název v portálu</span><input class="input" id="dc-nazev" placeholder="${k ? "např. Smlouva o provádění DDD 2027" : "např. Bezpečnostní list – Rodenticid pasta"}"></label>
+      <div class="grid2"><label class="field"><span>Typ</span><select class="input" id="dc-typ">${types.map((t) => `<option>${t}</option>`).join("")}</select></label>
+      ${k ? `<label class="field"><span>Provozovna</span><select class="input" id="dc-prov"><option value="">Celý klient</option>${k.provozovny.map((pr) => `<option value="${pr.id}">${esc(pr.nazev)}</option>`).join("")}</select></label>` : ""}</div>
+      <div class="note-box">${k ? "Dokument se hned ukáže v portálu tohoto klienta." : "Dokument uvidí v portálu všichni klienti – hodí se pro bezpečnostní listy přípravků a certifikáty firmy."}</div>
+    </div>
+    <div class="drawer-f"><button class="btn" data-a="close">Zrušit</button><button class="btn primary" data-a="doc-save" data-k="${klientId || ""}">Nahrát</button></div>`);
 }
 
 /* ---------- Číselníky ---------- */
@@ -353,7 +380,11 @@ function pageNastaveni() {
         <td class="num"><input type="checkbox" class="toggle" data-tech-active="${t.id}" ${t.aktivni !== false ? "checked" : ""} aria-label="Aktivní ${esc(t.jmeno)}"></td></tr>`).join("")}
       </tbody></table>
       <div class="note-box" style="padding:10px 18px 8px">Neaktivní technik se nezobrazuje v kalendáři a nejde mu přiřadit zásah. Přihlášení přes e-mail (nebo firemní Microsoft účet – ověříme).</div>
-    </div></div></div>`;
+    </div></div></div>
+    <div class="panel" style="margin-top:18px"><div class="panel-h"><h3>Společné dokumenty v portálu</h3><span class="small muted">vidí je všichni klienti</span><button class="btn sm" style="margin-left:auto" data-a="doc-new" data-k="">${icon("plus", 16)} Nahrát</button></div><div class="panel-b">
+      ${docList((db.dokumenty || []).filter((d) => !d.klientId), "Zatím žádné společné dokumenty.")}
+      <div class="small muted" style="margin-top:10px">Smlouvy a plánky se nahrávají u konkrétního klienta.</div>
+    </div></div>`;
 }
 
 /* ---------- události ---------- */
@@ -422,6 +453,23 @@ document.addEventListener("click", (e) => {
       if (el.dataset.id) Object.assign(provozovna(el.dataset.id), data); else k.provozovny.push({ id: "p" + Date.now(), vzdalenost: 5, ...data });
       save(); closeLayer(); route(); break;
     }
+    case "doc-new": modalDokument(el.dataset.k || null); break;
+    case "doc-save": {
+      const v = (id) => document.getElementById(id)?.value.trim() || "";
+      const file = document.getElementById("dc-file").files[0];
+      const nazev = v("dc-nazev") || (file ? file.name.replace(/\.[^.]+$/, "") : "");
+      if (!nazev) { toast("Vyberte soubor nebo vyplňte název."); break; }
+      db.dokumenty = db.dokumenty || [];
+      db.dokumenty.push({ id: "d" + Date.now(), klientId: el.dataset.k || null, provozovnaId: v("dc-prov") || undefined, nazev, typ: v("dc-typ"), datum: nowIso() });
+      save(); closeLayer(); route(); toast(`${icon("check", 18)} Dokument je v portálu klienta.`); break;
+    }
+    case "doc-del": {
+      const d = db.dokumenty.find((x) => x.id === el.dataset.id);
+      openModal(`<div class="drawer-h"><div><h3>Smazat dokument</h3></div><button class="icon-btn" data-a="close">${icon("x")}</button></div>
+        <div class="drawer-b">Opravdu chcete smazat dokument <b>${esc(d.nazev)}</b>? ${d.klientId ? "Klient" : "Žádný klient"} ho pak v portálu neuvidí.</div>
+        <div class="drawer-f"><button class="btn" data-a="close">Zrušit</button><button class="btn danger" data-a="doc-del-ok" data-id="${d.id}">Smazat</button></div>`); break;
+    }
+    case "doc-del-ok": db.dokumenty = db.dokumenty.filter((x) => x.id !== el.dataset.id); save(); closeLayer(); route(); toast("Dokument smazán."); break;
     case "cis-tab": ui.cisTab = el.dataset.v; route(); break;
     case "cis-del": CISELNIKY[ui.cisTab].splice(Number(el.dataset.i), 1); save(); route(); break;
     case "cis-add": {
